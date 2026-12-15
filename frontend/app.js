@@ -36,6 +36,7 @@ const refreshRecentBtn = document.getElementById("refresh-recent-btn");
 const serverUrlEl = document.getElementById("server-url");
 const uploadDirEl = document.getElementById("upload-dir");
 const infoIpEl = document.getElementById("info-ip");
+const infoUsernameEl = document.getElementById("info-username");
 const infoPortEl = document.getElementById("info-port");
 const copyUrlBtn = document.getElementById("copy-url-btn");
 const qrCodeImgEl = document.getElementById("qr-code-img");
@@ -110,12 +111,24 @@ function setAuthenticatedState(user) {
 
   if (loggedIn) {
     userBadgeEl.textContent = `@${user.username}`;
+    if (infoUsernameEl) infoUsernameEl.textContent = `@${user.username}`;
+    try {
+      localStorage.setItem("videodrop_last_user", user.username);
+    } catch {}
     if (userDestHintEl) {
       userDestHintEl.textContent = `Área de Trabalho/videos/drop/${user.username}/<tag>/AAAA-MM-DD/`;
     }
     loadServerInfo();
     loadRecentFiles();
   } else {
+    if (infoUsernameEl) infoUsernameEl.textContent = "—";
+    const loginUserInput = document.getElementById("login-username");
+    try {
+      const savedUser = localStorage.getItem("videodrop_last_user");
+      if (savedUser && loginUserInput && !loginUserInput.value) {
+        loginUserInput.value = savedUser;
+      }
+    } catch {}
     selectedItems = [];
     renderQueue();
     recentListEl.innerHTML = `<p class="empty-state">Faça login para ver seus vídeos.</p>`;
@@ -279,7 +292,7 @@ async function loadServerInfo() {
     if (infoPortEl) infoPortEl.textContent = data.port || "8000";
 
     const isHttps = Boolean(data.https_active || window.location.protocol === "https:");
-    connBadgeTextEl.textContent = isHttps ? "HTTPS Cloudflare" : "LAN Ativa";
+    connBadgeTextEl.textContent = isHttps ? "Online (HTTPS)" : "LAN Ativa";
     if (transportChipTextEl) {
       transportChipTextEl.textContent = isHttps ? "HTTPS Seguro" : "Wi-Fi Local";
     }
