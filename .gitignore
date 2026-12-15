@@ -1,0 +1,25 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Vídeos recebidos, banco local e arquivos temporários de upload
+uploads/
+uploads_*/
+data/
+*.db
+*.part
+*.tmp
+
+# Configurações locais e IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoDrop — Console Seguro de Transferência</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar animate-in" style="--delay: 0ms;">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">VideoDrop</span>
+          <span class="brand-sub">Secure Transfer Console</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="conn-badge" class="pill-live">
+          <span class="pulse-dot"></span>
+          <span id="conn-badge-text">LAN Ativa</span>
+        </span>
+        <div id="user-controls" class="user-controls hidden">
+          <span id="user-badge" class="user-chip">@usuario</span>
+          <label for="video-input" class="btn-top-action">
+            <span>+</span> Selecionar Vídeos
+          </label>
+          <button id="logout-btn" type="button" class="btn btn-secondary btn-xs">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auth View (shown when not logged in) -->
+    <section id="auth-view" class="auth-layout animate-in" style="--delay: 40ms;">
+      <div class="panel panel-center auth-card">
+        <div class="auth-head">
+          <h1>Acesse sua conta</h1>
+          <p class="meta-text">Cada usuário possui sua própria pasta isolada no PC para enviar e baixar vídeos.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" type="button" class="auth-tab active" role="tab" aria-selected="true">Entrar</button>
+          <button id="tab-register" type="button" class="auth-tab" role="tab" aria-selected="false">Criar Conta</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <div class="field-group">
+            <label for="login-username">Usuário</label>
+            <input id="login-username" type="text" placeholder="Ex.: guilherme" autocomplete="username" required />
+          </div>
+          <div class="field-group">
+            <label for="login-password">Senha</label>
+            <input id="login-password" type="password" placeholder="Sua senha" autocomplete="current-password" required />
+          </div>
+          <div id="login-error" class="feedback warning hidden"></div>
+          <button id="login-submit-btn" type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="field-group">
+            <label for="reg-username">Nome de usuário</label>
+            <input
+              id="reg-username"
+              type="text"
+              placeholder="letras, números, _ ou - (mín. 3)"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="field-group">
+            <label for="reg-display">Nome de exibição <span class="optional">(opcional)</span></label>
+            <input id="reg-display" type="text" placeholder="Como deseja aparecer" autocomplete="name" />
+          </div>
+          <div class="field-group">
+            <label for="reg-password">Senha</label>
+            <input
+              id="reg-password"
+              type="password"
+              placeholder="Mínimo 6 caracteres"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <div class="field-group">
+            <label for="reg-password-confirm">Confirmar senha</label>
+            <input
+              id="reg-password-confirm"
+              type="password"
+              placeholder="Repita a senha"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <div id="register-error" class="feedback warning hidden"></div>
+          <button id="register-submit-btn" type="submit" class="btn btn-primary">Criar minha conta</button>
+        </form>
+      </div>
+
+      <!-- QR Card visible on Auth screen too for easy phone access -->
+      <aside class="panel auth-qr-panel">
+        <div class="panel-head">
+          <span class="panel-title">Acesso Rápido no Celular</span>
+          <button id="auth-copy-url-btn" type="button" class="btn btn-secondary btn-xs">Copiar URL</button>
+        </div>
+        <div class="qr-stage">
+          <div class="qr-card">
+            <img id="auth-qr-img" src="/api/qr" alt="QR Code de acesso" class="qr-img" />
+          </div>
+          <div class="qr-meta">
+            <span class="qr-title">Escaneie para entrar ou criar conta</span>
+            <code id="auth-server-url" class="network-url">Carregando...</code>
+          </div>
+        </div>
+        <p class="recent-hint">
+          Para proteger senhas fora do Wi-Fi, inicie o túnel HTTPS via Cloudflare (<code>start_cloudflare.ps1</code>).
+        </p>
+      </aside>
+    </section>
+
+    <!-- Authenticated App View -->
+    <div id="app-view" class="hidden">
+      <!-- Title Banner -->
+      <section class="page-header animate-in" style="--delay: 40ms;">
+        <div class="page-header-left">
+          <h1>Transferência Direta</h1>
+          <div class="page-meta-row">
+            <span class="badge-active">Active</span>
+            <span class="meta-text">Envio em chunks de 4 MB (otimizado para Cloudflare HTTPS e vídeos 200 MB+)</span>
+          </div>
+        </div>
+        <div class="page-header-right">
+          <span id="transport-chip" class="sector-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+              <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+              <circle cx="12" cy="20" r="1"></circle>
+            </svg>
+            <span id="transport-chip-text">Wi-Fi / HTTPS</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Main 3-Column Bento Grid -->
+      <main class="bento-grid">
+        <!-- LEFT COLUMN: Telemetry & Batch Gauge -->
+        <aside class="col-left">
+          <section class="panel animate-in" style="--delay: 80ms;">
+            <div class="panel-head">
+              <span class="panel-title">Taxa de Conclusão</span>
+              <span id="batch-state-pill" class="mini-badge">Pronto</span>
+            </div>
+            <div class="rate-row">
+              <div class="rate-main">
+                <span id="batch-percent" class="big-metric">0%</span>
+                <span id="batch-speed" class="rate-delta">Aguardando fila</span>
+              </div>
+              <div class="spark-bars" id="spark-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel animate-in" style="--delay: 120ms;">
+            <div class="panel-head">
+              <span class="panel-title">Resumo do Lote Atual</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 200 115" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#e11d48" />
+                    <stop offset="45%" stop-color="#d4a359" />
+                    <stop offset="100%" stop-color="#2dd4bf" />
+                  </linearGradient>
+                </defs>
+                <path
+                  class="gauge-track"
+                  d="M 22 100 A 78 78 0 0 1 178 100"
+                  fill="none"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+                <path
+                  id="gauge-arc"
+                  class="gauge-fill"
+                  d="M 22 100 A 78 78 0 0 1 178 100"
+                  fill="none"
+                  stroke="url(#gaugeGrad)"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="gauge-center">
+                <span id="gauge-total-count" class="gauge-value">0</span>
+                <span class="gauge-label">Vídeos na Fila</span>
+              </div>
+            </div>
+
+            <div class="tri-stats">
+              <div class="tri-card">
+                <span class="tri-label"><i class="dot dot-muted"></i>Fila</span>
+                <strong id="stat-pending">0</strong>
+              </div>
+              <div class="tri-card">
+                <span class="tri-label"><i class="dot dot-teal"></i>Salvos</span>
+                <strong id="stat-success">0</strong>
+              </div>
+              <div class="tri-card">
+                <span class="tri-label"><i class="dot dot-red"></i>Erros</span>
+                <strong id="stat-error">0</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel animate-in" style="--delay: 160ms;">
+            <div class="panel-head">
+              <span class="panel-title">Telemetria</span>
+            </div>
+            <div class="quad-grid">
+              <div class="quad-card">
+                <span class="quad-label">Tamanho da Fila</span>
+                <strong id="stat-queue-size">0 B</strong>
+              </div>
+              <div class="quad-card">
+                <span class="quad-label">Enviado Agora</span>
+                <strong id="stat-sent-size">0 B</strong>
+              </div>
+              <div class="quad-card">
+                <span class="quad-label">Seus Vídeos</span>
+                <strong id="stat-recent-count">0</strong>
+              </div>
+              <div class="quad-card">
+                <span class="quad-label">Chunk HTTP</span>
+                <strong>4 MB</strong>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- CENTER COLUMN: Main Upload Workspace -->
+        <section class="col-center panel panel-center animate-in" style="--delay: 100ms;">
+          <div class="kpi-strip">
+            <div class="kpi-item kpi-active">
+              <span class="kpi-label">Selecionados</span>
+              <strong id="kpi-selected" class="kpi-val">0</strong>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Volume</span>
+              <strong id="kpi-volume" class="kpi-val">0 MB</strong>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Progresso</span>
+              <strong id="kpi-progress" class="kpi-val">0%</strong>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Velocidade</span>
+              <strong id="kpi-speed" class="kpi-val">—</strong>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-label">Concluídos</span>
+              <strong id="kpi-done" class="kpi-val">0</strong>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="tag-input">Tag / Pasta ou Campanha <span class="optional">(opcional)</span></label>
+            <input
+              id="tag-input"
+              type="text"
+              placeholder="Ex.: marketing, reels, evento"
+              maxlength="60"
+              autocomplete="off"
+            />
+            <small class="hint">Destino pessoal: <code id="user-dest-hint">Área de Trabalho/videos/drop/&lt;usuario&gt;/&lt;tag&gt;/AAAA-MM-DD/</code></small>
+          </div>
+
+          <label for="video-input" class="dropzone" id="dropzone">
+            <input
+              id="video-input"
+              type="file"
+              accept="video/*"
+              multiple
+              hidden
+            />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <div class="dropzone-title">Selecionar vídeos do celular ou PC</div>
+            <div class="dropzone-sub">Toque aqui ou arraste vários arquivos (.mp4, .mov, .mkv)</div>
+          </label>
+
+          <div id="queue-header" class="queue-header hidden">
+            <span id="queue-summary">0 vídeos selecionados</span>
+            <button id="clear-queue-btn" type="button" class="btn-link">Limpar lista</button>
+          </div>
+
+          <ul id="file-list" class="file-list"></ul>
+
+          <div class="actions">
+            <button id="upload-btn" type="button" class="btn btn-primary" disabled>
+              Enviar vídeos
+            </button>
+          </div>
+
+          <div id="upload-feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+
+          <div class="activity-bars-wrap" aria-hidden="true">
+            <div class="activity-bars-header">
+              <span>Atividade do Canal</span>
+              <span id="activity-status-label">Em espera</span>
+            </div>
+            <div class="activity-bars" id="activity-bars"></div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Connection Details, QR, and Recent Files -->
+        <aside class="col-right">
+          <section class="panel animate-in" style="--delay: 120ms;">
+            <div class="panel-head">
+              <span class="panel-title">Conexão &amp; QR Code</span>
+              <button id="copy-url-btn" type="button" class="btn btn-secondary btn-xs">Copiar URL</button>
+            </div>
+
+            <div class="qr-stage">
+              <div class="qr-card">
+                <img id="qr-code-img" src="/api/qr" alt="QR Code de acesso" class="qr-img" />
+              </div>
+              <div class="qr-meta">
+                <span class="qr-title">Aponte a câmera do celular</span>
+                <code id="server-url" class="network-url">Carregando...</code>
+              </div>
+            </div>
+
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-key">IP Local</span>
+                <code id="info-ip" class="kv-val">—</code>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Porta</span>
+                <code id="info-port" class="kv-val">—</code>
+              </div>
+              <div class="kv-row kv-row-stack">
+                <span class="kv-key">Sua pasta no PC</span>
+                <code id="upload-dir" class="kv-path">Carregando...</code>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel animate-in" style="--delay: 160ms;">
+            <div class="panel-head">
+              <span class="panel-title">Execução do Envio</span>
+              <span id="exec-delta" class="exec-badge">+0%</span>
+            </div>
+            <div class="exec-row">
+              <strong id="exec-percent" class="exec-value">0%</strong>
+              <span class="exec-sub">do lote atual</span>
+            </div>
+            <div class="segmented-bar" id="segmented-bar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </section>
+
+          <section class="panel animate-in" style="--delay: 200ms;">
+            <div class="panel-head">
+              <span class="panel-title">Seus Vídeos (PC ⇄ Celular)</span>
+              <button id="refresh-recent-btn" type="button" class="btn btn-secondary btn-xs">Atualizar</button>
+            </div>
+            <p class="recent-hint">Apenas os arquivos da sua conta ficam visíveis aqui.</p>
+            <div id="recent-list" class="recent-list">
+              <p class="empty-state">Nenhum vídeo recebido ainda.</p>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Video Player Modal -->
+  <div id="video-modal" class="video-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-video-title">
+    <div class="video-modal-card">
+      <div class="video-modal-head">
+        <span id="modal-video-title" class="video-modal-title">Reproduzir vídeo</span>
+        <button id="modal-close-btn" type="button" class="btn btn-secondary btn-xs">Fechar</button>
+      </div>
+      <video id="modal-video" class="modal-video-el" controls playsinline></video>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

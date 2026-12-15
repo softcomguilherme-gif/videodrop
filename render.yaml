@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: videodrop
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    envVars:
+      - key: VIDEO_UPLOAD_DIR
+        value: /tmp/videodrop/uploads
+      - key: VIDEO_DB_PATH
+        value: /tmp/videodrop/videodrop.db
