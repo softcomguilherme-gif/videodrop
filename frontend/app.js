@@ -239,13 +239,39 @@ function updateDashboardTelemetry() {
   });
 }
 
+const modeLanBtn = document.getElementById("mode-lan-btn");
+const modeHttpsBtn = document.getElementById("mode-https-btn");
+let detectedLanUrl = window.location.origin;
+let detectedHttpsUrl = "https://videodrop-inac.onrender.com";
+
+function setConnectionMode(mode) {
+  const isHttps = mode === "https";
+  modeLanBtn?.classList.toggle("active", !isHttps);
+  modeHttpsBtn?.classList.toggle("active", isHttps);
+  const targetUrl = isHttps ? detectedHttpsUrl : detectedLanUrl;
+  serverUrlEl.textContent = targetUrl;
+  authServerUrlEl.textContent = targetUrl;
+  connBadgeTextEl.textContent = isHttps ? "HTTPS Nuvem" : "LAN Ativa";
+  transportChipTextEl.textContent = isHttps ? "Nuvem (HTTPS)" : "Wi-Fi / LAN Local";
+}
+
+modeLanBtn?.addEventListener("click", () => setConnectionMode("lan"));
+modeHttpsBtn?.addEventListener("click", () => setConnectionMode("https"));
+
 async function loadServerInfo() {
   try {
     const res = await fetch("/api/info");
     if (!res.ok) throw new Error();
     const data = await res.json();
-    serverUrlEl.textContent = data.url;
-    authServerUrlEl.textContent = data.url;
+    if (data.local_ip && data.port) {
+      detectedLanUrl = `http://${data.local_ip}:${data.port}`;
+    } else if (!data.https) {
+      detectedLanUrl = data.url;
+    }
+    if (data.https && data.url) {
+      detectedHttpsUrl = data.url;
+    }
+    setConnectionMode(data.https ? "https" : "lan");
     if (uploadDirEl && data.upload_dir) {
       uploadDirEl.textContent = data.upload_dir;
     }
