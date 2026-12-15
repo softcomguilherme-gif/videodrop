@@ -186,3 +186,53 @@ def test_cloudflare_proxy_headers_set_https_url_and_secure_cookie(tmp_path: Path
     set_cookie = reg.headers.get("set-cookie", "")
     assert "httponly" in set_cookie.lower()
     assert "secure" in set_cookie.lower()
+
+
+
+def test_chunk_upload_status_returns_bytes_written(tmp_path: Path):
+    client = _make_client(tmp_path)
+    _register_and_login(client, "resumeuser", "secret123")
+
+    init_res = client.post(
+        "/api/upload/init",
+        json={"filename": "resume.mp4", "content_type": "video/mp4", "tag": "clips"},
+    )
+    assert init_res.status_code == 200
+    upload_id = init_res.json()["upload_id"]
+
+    part = b"1234567890"
+    chunk_res = client.post(
+        "/api/upload/chunk",
+        data={"upload_id": upload_id},
+        files={"chunk": ("chunk.bin", part, "application/octet-stream")},
+    )
+    assert chunk_res.status_code == 200
+
+    status_res = client.get(f"/api/upload/status/{upload_id}")
+    assert status_res.status_code == 200
+    assert status_res.json()["bytes_written"] == len(part)
+
+
+def test_stream_and_delete_video(tmp_path: Path):
+    client = _make_client(tmp_path)
+    _register_and_login(client, "streamuser", "secret123")
+
+    payload = b"streamable-video-bytes"
+    up_res = client.post(
+        "/api/upload",
+        data={"tag": "demo"},
+        files=[("files", ("demo.mp4", payload, "video/mp4"))],
+    )
+    assert up_res.status_code == 200
+    rel_path = up_res.json()["results"][0]["relative_path"]
+
+    stream_res = client.get("/api/stream", params={"path": rel_path})
+    assert stream_res.status_code == 200
+    assert stream_res.content == payload
+
+    del_res = client.delete("/api/file", params={"path": rel_path})
+    assert del_res.status_code == 200
+    assert del_res.json()["ok"] is True
+
+    after_res = client.get("/api/stream", params={"path": rel_path})
+    assert after_res.status_code == 404

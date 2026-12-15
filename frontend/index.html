@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VideoDrop — Console Seguro de Transferência</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
+
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
 
@@ -61,7 +63,8 @@
           </div>
           <div class="field-group">
             <label for="login-password">Senha</label>
-            <input id="login-password" type="password" placeholder="Sua senha" autocomplete="current-password" required />
+            <input id="login-password" type="password" placeholder="Sua senha" autocomplete="current-password"
+              required />
           </div>
           <div id="login-error" class="feedback warning hidden"></div>
           <button id="login-submit-btn" type="submit" class="btn btn-primary">Entrar</button>
@@ -71,13 +74,8 @@
         <form id="register-form" class="auth-form hidden">
           <div class="field-group">
             <label for="reg-username">Nome de usuário</label>
-            <input
-              id="reg-username"
-              type="text"
-              placeholder="letras, números, _ ou - (mín. 3)"
-              autocomplete="username"
-              required
-            />
+            <input id="reg-username" type="text" placeholder="letras, números, _ ou - (mín. 3)" autocomplete="username"
+              required />
           </div>
           <div class="field-group">
             <label for="reg-display">Nome de exibição <span class="optional">(opcional)</span></label>
@@ -85,23 +83,13 @@
           </div>
           <div class="field-group">
             <label for="reg-password">Senha</label>
-            <input
-              id="reg-password"
-              type="password"
-              placeholder="Mínimo 6 caracteres"
-              autocomplete="new-password"
-              required
-            />
+            <input id="reg-password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"
+              required />
           </div>
           <div class="field-group">
             <label for="reg-password-confirm">Confirmar senha</label>
-            <input
-              id="reg-password-confirm"
-              type="password"
-              placeholder="Repita a senha"
-              autocomplete="new-password"
-              required
-            />
+            <input id="reg-password-confirm" type="password" placeholder="Repita a senha" autocomplete="new-password"
+              required />
           </div>
           <div id="register-error" class="feedback warning hidden"></div>
           <button id="register-submit-btn" type="submit" class="btn btn-primary">Criar minha conta</button>
@@ -187,22 +175,10 @@
                     <stop offset="100%" stop-color="#2dd4bf" />
                   </linearGradient>
                 </defs>
-                <path
-                  class="gauge-track"
-                  d="M 22 100 A 78 78 0 0 1 178 100"
-                  fill="none"
-                  stroke-width="14"
-                  stroke-linecap="round"
-                />
-                <path
-                  id="gauge-arc"
-                  class="gauge-fill"
-                  d="M 22 100 A 78 78 0 0 1 178 100"
-                  fill="none"
-                  stroke="url(#gaugeGrad)"
-                  stroke-width="14"
-                  stroke-linecap="round"
-                />
+                <path class="gauge-track" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke-width="14"
+                  stroke-linecap="round" />
+                <path id="gauge-arc" class="gauge-fill" d="M 22 100 A 78 78 0 0 1 178 100" fill="none"
+                  stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" />
               </svg>
               <div class="gauge-center">
                 <span id="gauge-total-count" class="gauge-value">0</span>
@@ -278,24 +254,14 @@
 
           <div class="field-group">
             <label for="tag-input">Tag / Pasta ou Campanha <span class="optional">(opcional)</span></label>
-            <input
-              id="tag-input"
-              type="text"
-              placeholder="Ex.: marketing, reels, evento"
-              maxlength="60"
-              autocomplete="off"
-            />
-            <small class="hint">Destino pessoal: <code id="user-dest-hint">Área de Trabalho/videos/drop/&lt;usuario&gt;/&lt;tag&gt;/AAAA-MM-DD/</code></small>
+            <input id="tag-input" type="text" placeholder="Ex.: marketing, reels, evento" maxlength="60"
+              autocomplete="off" />
+            <small class="hint">Destino pessoal: <code
+                id="user-dest-hint">Área de Trabalho/videos/drop/&lt;usuario&gt;/&lt;tag&gt;/AAAA-MM-DD/</code></small>
           </div>
 
           <label for="video-input" class="dropzone" id="dropzone">
-            <input
-              id="video-input"
-              type="file"
-              accept="video/*"
-              multiple
-              hidden
-            />
+            <input id="video-input" type="file" accept="video/*" multiple hidden />
             <div class="dropzone-icon" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -413,4 +379,5 @@
 
   <script src="/static/app.js"></script>
 </body>
+
 </html>
